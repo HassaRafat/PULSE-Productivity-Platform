@@ -70,3 +70,7 @@ $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
 for each row execute procedure public.handle_new_user();
+
+-- Allow logged-in users to reach the tables (RLS above still limits them to their own rows).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles, public.tasks, public.goals, public.focus_sessions to authenticated;
