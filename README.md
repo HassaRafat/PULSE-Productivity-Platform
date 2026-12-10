@@ -33,7 +33,7 @@ Do not open the HTML file directly with `file://` because ES modules and authent
 - Landing page with responsive marketing sections.
 - Sign-up and log-in using Supabase Auth.
 - Profile display name and settings.
-- Create, edit, complete, search, filter, and delete? Tasks support create, edit, complete, search and filtering. (Task deletion can be added in a later iteration.)
+- Create, edit, complete, delete, search, and filter tasks.
 - List and Kanban views with drag-and-drop status updates.
 - Monthly calendar with due-date tasks.
 - Goals with editable progress and deletion.
@@ -54,4 +54,4 @@ Do not open the HTML file directly with `file://` because ES modules and authent
 - Review Privacy Policy and Terms with the actual hosting, data retention, support, and legal requirements.
 - Consider adding password reset, account deletion, email-change flows, and stronger account-management UX.
 - Test auth confirmation and redirect settings on the final domain.
-- Add a task delete action and more advanced calendar/event editing if needed.
+- Add more advanced calendar/event editing if needed.
