@@ -32,14 +32,14 @@ Do not open the HTML file directly with `file://` because ES modules and authent
 ## Included features
 - Landing page with responsive marketing sections.
 - Sign-up and log-in using Supabase Auth.
-- Profile display name and settings.
+- Dedicated profile page with name, private avatar, email and password management.
 - Create, edit, complete, delete, search, and filter tasks.
 - List and Kanban views with drag-and-drop status updates.
 - Monthly calendar with due-date tasks.
 - Goals with editable progress and deletion.
-- Focus timer that saves completed sessions.
+- Focus and break timer sessions, stored separately so breaks do not inflate focus totals.
 - Overview and basic analytics.
-- Dark/light theme preference.
+- Dark/light theme preference saved per account and on the current device.
 - Privacy Policy and Terms draft pages.
 
 ## Setup checklist
@@ -47,11 +47,35 @@ Do not open the HTML file directly with `file://` because ES modules and authent
 - [ ] Add the project URL and public anon/publishable key to `js/config.js`.
 - [ ] Run `supabase/schema.sql` in the Supabase SQL Editor.
 - [ ] Add the deployed site URL to Supabase Authentication URL Configuration.
-- [ ] Test sign-up, email confirmation, login, task CRUD, goals, and focus sessions.
+- [ ] Deploy the `delete-account` Supabase Edge Function and set its server-side service-role secret.
+- [ ] Test sign-up, email confirmation, login, password recovery, profile changes, task CRUD, goals, and focus/break sessions.
 
 ## Before public launch
 - Replace the placeholder contact email (`hello@pulse.example`).
 - Review Privacy Policy and Terms with the actual hosting, data retention, support, and legal requirements.
-- Consider adding password reset, account deletion, email-change flows, and stronger account-management UX.
 - Test auth confirmation and redirect settings on the final domain.
 - Add more advanced calendar/event editing if needed.
+
+
+## Account profile, password recovery, and avatar storage (December 2026)
+
+The current release adds a dedicated `profile.html` page for profile name, private profile photo, email change, password change, and account deletion. The authentication page also supports password reset (`Forgot your password?`). The signup name is required and validated before Supabase is called.
+
+### Apply the database/storage update
+
+1. Open Supabase Dashboard → SQL Editor.
+2. Paste and run the complete current `supabase/schema.sql` file.
+3. The SQL adds `profiles.avatar_path` and a per-account theme preference, distinguishes `focus` from `break` sessions, creates the private `profile-avatars` bucket, and applies per-user Storage policies. It is designed to be safe to run against the existing PULSE schema.
+4. In Authentication → URL Configuration, keep the GitHub Pages site URL and allow the project paths (`https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/**`). The reset flow returns to `auth.html?mode=update-password`; email changes return to `profile.html`.
+
+### Deploy account deletion (required for the delete button)
+
+Account deletion must run on a trusted server because it uses the Supabase service-role key. The browser code does not contain that key.
+
+Deploy `supabase/functions/delete-account/index.ts` as an Edge Function named `delete-account`. In Supabase Dashboard → Edge Functions, create/deploy the function with that exact name. Supabase supplies `SUPABASE_URL` and `SUPABASE_ANON_KEY`; ensure `SUPABASE_SERVICE_ROLE_KEY` is available as a server-side function secret. Never place the service-role key in `js/config.js` or any browser file. The function checks the signed-in user, removes that user's avatar objects, then deletes that user's Auth record (the related profile/tasks/goals/focus rows cascade through their foreign keys).
+
+If the Edge Function is not deployed, all other profile features can still be used, but the delete-account action will show a setup message rather than pretending deletion succeeded.
+
+### Privacy-safe duplicate signup behavior
+
+Supabase may intentionally return a generic signup response for an email that already exists, to prevent account enumeration. PULSE therefore uses a privacy-safe message that suggests logging in or using password recovery instead of confirming whether an address belongs to an account.

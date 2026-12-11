@@ -14,3 +14,53 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 #nameField[hidden], #resendBtn[hidden] { display: none; }
+
+/* PULSE account profile page and profile navigation */
+.profile-mini{display:flex;align-items:center;gap:8px}
+.profile-mini-link{display:flex;align-items:center;gap:9px;min-width:0;flex:1;color:inherit;text-decoration:none}
+.profile-mini-link>div:last-child{min-width:0;display:grid;gap:3px}
+.profile-mini-link b,.profile-mini-link small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-mini-link:hover b{color:var(--coral)}
+.profile-page-shell{min-height:100vh;background:var(--bg,#1c1f23);color:#f4f0e9}
+.profile-page-top{height:76px;padding:0 max(22px,calc((100% - 1080px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #383c42}
+.profile-page-content{width:min(100% - 36px,960px);margin:0 auto;padding:48px 0 70px}
+.profile-page-content>.page-heading{margin-bottom:25px}
+.profile-hero{display:flex;align-items:center;gap:22px;margin-bottom:16px;padding:25px}
+.profile-photo-wrap{width:88px;height:88px;flex:0 0 88px;border-radius:50%;overflow:hidden;background:#383b42;display:grid;place-items:center}
+.profile-photo-wrap img{width:100%;height:100%;object-fit:cover}
+.profile-avatar-large{width:100%;height:100%;display:grid;place-items:center;font:800 35px Manrope;color:#f0a184;background:#44352f}
+.profile-hero-copy{display:grid;gap:7px;min-width:0}
+.profile-hero-copy h2{font:700 21px Manrope;margin:0}
+.profile-hero-copy p{margin:0;font-size:12px}
+.upload-photo-btn{width:max-content;cursor:pointer}
+.profile-hero-copy>small{font-size:10px}
+.profile-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.profile-card{padding:23px;min-width:0}
+.profile-card .panel-head{margin-bottom:18px}
+.profile-card .panel-head h3{margin:5px 0 0;font-size:17px}
+.profile-card form{display:grid;gap:12px}
+.profile-card label{display:grid;gap:7px;color:#b8bbc0;font-size:11px}
+.profile-card input{width:100%;min-width:0;background:#292d33;border:1px solid #444950;border-radius:7px;padding:11px 12px;color:#f3eee7;font:inherit;font-size:12px;outline:none}
+.profile-card input:focus{border-color:#d98b6c;box-shadow:0 0 0 3px #d98b6c20}
+.profile-card input:disabled{opacity:.65}
+.profile-card .btn{width:max-content;max-width:100%}
+.profile-card .form-message{font-size:11px;line-height:1.6;min-height:16px;margin:0;color:#a8d6ad}
+.profile-card .form-message.error-message{color:#f09b8c}
+.profile-card .muted{font-size:11px;line-height:1.7}
+.danger-card{border-color:#74463e}
+.danger-card h3{color:#f09b8c}
+.btn-danger{background:#8e3f38;color:#fff;border:1px solid #a95047;border-radius:7px;padding:11px 16px;font:600 11px 'DM Sans';cursor:pointer}
+.btn-danger:hover{background:#a94d44}
+.btn-danger:disabled{opacity:.6;cursor:wait}
+.profile-page-footer{display:flex;justify-content:flex-end;margin-top:18px}
+.auth-forgot{display:block;margin:12px auto 0;border:0;background:transparent;color:#d99477;font:600 11px 'DM Sans';cursor:pointer}
+.auth-forgot:hover{text-decoration:underline}
+.app-body[data-theme="light"] .profile-page-shell{background:#f4f0e9;color:#292622}
+.app-body[data-theme="light"] .profile-page-top{border-color:#ddd5cb}
+.app-body[data-theme="light"] .profile-card input{background:#f5f0e9;color:#292622;border-color:#ddd5cb}
+.app-body[data-theme="light"] .profile-card label{color:#62615e}
+.app-body[data-theme="light"] .profile-hero{color:#292622}
+@media(max-width:700px){.profile-page-top{height:65px;padding:0 17px}.profile-page-content{width:calc(100% - 30px);padding:30px 0 45px}.profile-sections{grid-template-columns:1fr}.profile-hero{padding:18px;gap:14px}.profile-photo-wrap{width:70px;height:70px;flex-basis:70px}.profile-avatar-large{font-size:28px}.profile-hero-copy h2{font-size:17px}.profile-card{padding:18px}.profile-page-top>.btn{padding:9px 11px;font-size:10px}}
+
+[hidden]{display:none!important}
+.profile-avatar .sidebar-avatar-image{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
