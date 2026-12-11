@@ -7,9 +7,20 @@ let timerSeconds = 25 * 60, timerInterval = null, timerRunning = false, sessionS
 const todayISO = () => new Date().toLocaleDateString('en-CA');
 const escapeHTML = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg) { const el=$('#toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2800); }
-function showView(view) { currentView=view; $$('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${view}`)); $$('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view)); $('#crumb').textContent=view[0].toUpperCase()+view.slice(1); $('#sidebar').classList.remove('open'); if(view==='calendar') renderCalendar(); if(view==='analytics') renderAnalytics(); }
+function showView(view, updateHash=true) {
+  if (!document.getElementById(`view-${view}`)) view='overview';
+  currentView=view;
+  $$('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${view}`));
+  $$('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  $('#crumb').textContent=view[0].toUpperCase()+view.slice(1);
+  $('#sidebar').classList.remove('open');
+  if(view==='calendar') renderCalendar();
+  if(view==='analytics') renderAnalytics();
+  if(updateHash && location.hash!==`#${view}`) location.hash=view;
+}
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
 $$('[data-goto]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.goto)));
+window.addEventListener('hashchange',()=>showView(location.hash.slice(1),false));
 $('#mobileMenu').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 function applyTheme(theme) { document.body.dataset.theme=theme; localStorage.setItem('pulse-theme',theme); $$('[data-theme]').forEach(b=>b.classList.toggle('selected',b.dataset.theme===theme)); }
 applyTheme(localStorage.getItem('pulse-theme')||'dark');
@@ -48,4 +59,5 @@ function stopTimer(){clearInterval(timerInterval);timerInterval=null;timerRunnin
 $('#timerStart').onclick=()=>{if(timerRunning){stopTimer();return;}if(timerSeconds<=0)setTimer(Number($('.timer-modes button.active').dataset.minutes)*60);timerRunning=true;sessionStartedAt=Date.now();$('#timerStart').textContent='Pause';$('#timerState').textContent=(($('.timer-modes button.active').dataset.sessionType||'focus')==='focus')?'YOU’RE IN FOCUS':'TAKE A BREAK';timerInterval=setInterval(async()=>{setTimer(Math.max(0,timerSeconds-1));if(timerSeconds<=0){stopTimer();const activeMode=$('.timer-modes button.active');const minutes=Number(activeMode.dataset.minutes);const sessionType=activeMode.dataset.sessionType||'focus';const {error}=await supabase.from('focus_sessions').insert({user_id:user.id,duration_minutes:minutes,session_type:sessionType,completed_at:new Date().toISOString()});if(error)toast(error.message);else{await loadData();toast(sessionType==='focus'?'Focus session complete. Well done.':'Break complete. Nice work taking a pause.');}$('#timerState').textContent='SESSION COMPLETE';$('#timerStart').textContent='Start again';}},1000);};
 $('#timerReset').onclick=()=>{stopTimer();const active=$('.timer-modes button.active');setTimer(Number(active.dataset.minutes)*60);$('#timerState').textContent='READY WHEN YOU ARE';$('#timerStart').textContent='Start focus';};
 $('#signOut').onclick=async()=>{await supabase.auth.signOut();location.href='index.html';};
-if(!configured){document.body.innerHTML='<main class="setup-screen"><div class="brand"><span class="brand-mark">p.</span><span>PULSE</span></div><h1>One last connection.</h1><p>Connect your Supabase project to activate accounts and your workspace. Follow the setup steps in README.md, then reload this page.</p><a class="btn btn-primary" href="index.html">Back to home</a></main>';}else{const {data:{session}}=await supabase.auth.getSession();if(!session){location.href='auth.html?mode=login';}else{user=session.user;try{await loadData();}catch(e){toast(e.message+' — check that the database SQL has been run.');}}}
+if(!configured){document.body.innerHTML='<main class="setup-screen"><div class="brand"><span class="brand-mark">p.</span><span>PULSE</span></div><h1>One last connection.</h1><p>Connect your Supabase project to activate accounts and your workspace. Follow the setup steps in README.md, then reload this page.</p><a class="btn btn-primary" href="index.html">Back to home</a></main>';}else{const {data:{session}}=await supabase.auth.getSession();if(!session){location.href='auth.html?mode=login';}else{user=session.user;try{await loadData();}catch(e){toast(e.message+' — check that the database SQL has been run.');}
+showView(location.hash.slice(1)||'overview',false);}}
